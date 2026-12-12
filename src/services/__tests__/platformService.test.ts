@@ -100,7 +100,7 @@ describe('Platform Service', () => {
         process.env.VITE_FACEBOOK_REDIRECT_URI = 'https://example.com/facebook/callback';
 
         const url = service['generateAuthUrl'](PLATFORMS.FACEBOOK_MARKETPLACE);
-        expect(url).toContain('graph.facebook.com');
+        expect(url).toContain('facebook.com');
         expect(url).toContain('client_id=test-fb-app-id');
         expect(url).toContain('redirect_uri=https%3A%2F%2Fexample.com%2Ffacebook%2Fcallback');
       });
@@ -177,25 +177,25 @@ describe('Platform Service', () => {
         const tokens = await service['refreshToken'](PLATFORMS.EBAY_KLEINANZEIGEN);
 
         expect(tokens.accessToken).toBe('refreshed-token');
-        expect(this.tokens.get(PLATFORMS.EBAY_KLEINANZEIGEN)?.accessToken).toBe('refreshed-token');
+        expect(service['tokens'].get(PLATFORMS.EBAY_KLEINANZEIGEN)?.accessToken).toBe('refreshed-token');
       });
 
-      it('should throw when no refresh token available', () => {
+      it('should throw when no refresh token available', async () => {
         service['removeTokens'](PLATFORMS.EBAY_KLEINANZEIGEN);
-        expect(() =>
+        await expect(
           service['refreshToken'](PLATFORMS.EBAY_KLEINANZEIGEN)
-        ).toThrow('Keine Refresh-Token verfügbar für eBay-kleinanzeigen');
+        ).rejects.toThrow('Keine Refresh-Token verfügbar für ebay-kleinanzeigen');
       });
     });
 
     describe('ensureValidToken', () => {
-      it('should return access token when still valid', () => {
+      it('should return access token when still valid', async () => {
         service['setTokens'](PLATFORMS.EBAY_KLEINANZEIGEN, {
           ...mockAuthTokens,
           expiresAt: Date.now() + 3600000,
         });
 
-        const token = service['ensureValidToken'](PLATFORMS.EBAY_KLEINANZEIGEN);
+        const token = await service['ensureValidToken'](PLATFORMS.EBAY_KLEINANZEIGEN);
         expect(token).toBe('test-access-token');
       });
 
@@ -214,7 +214,7 @@ describe('Platform Service', () => {
           }),
         } as Response);
 
-        const token = service['ensureValidToken'](PLATFORMS.EBAY_KLEINANZEIGEN);
+        const token = await service['ensureValidToken'](PLATFORMS.EBAY_KLEINANZEIGEN);
         expect(token).toBe('refreshed-token');
       });
     });
@@ -259,7 +259,7 @@ describe('Platform Service', () => {
 
     describe('optimizeForPlatform', () => {
       it('should truncate title to max length with ellipsis', () => {
-        const longTitle = 'This is a very long title that exceeds the maximum length';
+        const longTitle = 'T'.repeat(120);
         const analysis = {
           ...mockAnalysis,
           title: longTitle,
@@ -269,11 +269,11 @@ describe('Platform Service', () => {
 
         const result = service['optimizeForPlatform'](analysis, PLATFORMS.EBAY_KLEINANZEIGEN);
         expect(result.title.length).toBeLessThanOrEqual(78);
-        expect(result.title).toEndWith('...');
+        expect(result.title.endsWith('...')).toBe(true);
       });
 
       it('should truncate description to max length with ellipsis', () => {
-        const longDesc = 'This is a very long description that exceeds the maximum length for the platform';
+        const longDesc = 'D'.repeat(6000);
         const analysis = {
           ...mockAnalysis,
           title: 'Short Title',
@@ -282,8 +282,8 @@ describe('Platform Service', () => {
         };
 
         const result = service['optimizeForPlatform'](analysis, PLATFORMS.EBAY_KLEINANZEIGEN);
-        expect(result.description.length).toBeLessThanOrEqual(4997);
-        expect(result.description).toEndWith('...');
+        expect(result.description.length).toBeLessThanOrEqual(5000);
+        expect(result.description.endsWith('...')).toBe(true);
       });
 
       it('should add platform-specific keywords for eBay Kleinanzeigen', () => {

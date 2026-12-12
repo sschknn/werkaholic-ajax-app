@@ -19,67 +19,49 @@ import {
   getBatchJob
 } from '../firestoreService';
 
-// Mock firestore functions directly
-const mockDoc = vi.fn<(...args: any[]) => any>((...args: any[]) => ({
-  ...args[args.length - 1],
-  id: args[args.length - 1] || `doc_${Math.random().toString(36).slice(2)}`,
-}));
+// Firestore-Mocks muessen vor dem Import der Service-Module registriert werden
+const firestoreMocks = vi.hoisted(() => {
+  const makeRef = (kind: string) => (...args: any[]) => {
+    const last = args[args.length - 1];
+    const id = typeof last === 'string' ? last : `${kind}_${Math.random().toString(36).slice(2)}`;
+    const segments = args.filter((a: any) => typeof a === 'string');
+    return { id, path: [kind, ...segments].join('/') };
+  };
 
-const mockCollection = vi.fn<(...args: any[]) => any>((...args: any[]) => ({
-  ...args[args.length - 1],
-  id: args[args.length - 1] || `collection_${Math.random().toString(36).slice(2)}`,
-}));
+  const doc = vi.fn(makeRef('doc'));
+  const collection = vi.fn(makeRef('collection'));
+  const setDoc = vi.fn(async () => undefined);
+  const getDoc = vi.fn(async (docRef: any) => ({
+    exists: () => true,
+    id: docRef?.id,
+    data: () => ({ id: docRef?.id }),
+  }));
+  const getDocs = vi.fn(async (snapshot: any) => {
+    const docs: any[] = [];
+    if (snapshot?.forEach) {
+      snapshot.forEach((d: any) => docs.push({ id: d.id, data: () => ({ ...d }) }));
+    }
+    return { empty: docs.length === 0, docs, forEach: (cb: any) => docs.forEach(cb) };
+  });
+  const updateDoc = vi.fn(async () => undefined);
+  const deleteDoc = vi.fn(async () => undefined);
+  const query = vi.fn((...args: any[]) => ({
+    ...args[args.length - 1],
+    id: args[args.length - 1] || `query_${Math.random().toString(36).slice(2)}`,
+  }));
+  const where = vi.fn(() => ({}));
+  const orderBy = vi.fn(() => ({}));
+  const getFirestore = vi.fn(() => ({}));
 
-const mockSetDoc = vi.fn(async (docRef: any, data: any, options?: any) => {
-  docRef.data = data;
-  docRef.options = options;
-  return undefined;
+  return { doc, collection, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, orderBy, getFirestore };
 });
 
-const mockGetDoc = vi.fn(async (docRef: any) => ({
-  exists: vi.fn().mockReturnValue(true),
-  data: vi.fn().mockReturnValue({ id: docRef.id, ...docRef.data }),
-}));
+vi.mock('firebase/firestore', () => firestoreMocks);
 
-const mockGetDocs = vi.fn(async (snapshot: any) => {
-  const docs: any[] = [];
-  if (snapshot.forEach) {
-    snapshot.forEach((doc: any) => {
-      docs.push({ id: doc.id, data: () => ({ ...doc }) });
-    });
-  }
-  return { empty: docs.length === 0, docs, forEach: (cb: any) => docs.forEach(cb) };
-});
+const { doc, collection, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, orderBy } = firestoreMocks;
 
-const mockUpdateDoc = vi.fn(async (docRef: any, data: any) => {
-  docRef.data = { ...docRef.data, ...data };
-  return undefined;
-});
-
-const mockDeleteDoc = vi.fn(async (docRef: any) => {
-  docRef.data = {};
-  return undefined;
-});
-
-const mockQuery = vi.fn<(...args: any[]) => any>((...args: any[]) => ({
-  ...args[args.length - 1],
-  id: args[args.length - 1] || `query_${Math.random().toString(36).slice(2)}`,
-}));
-
-const mockWhere = vi.fn(() => ({}));
-
-const mockOrderBy = vi.fn(() => ({}));
-
-const doc = mockDoc;
-const collection = mockCollection;
-const setDoc = mockSetDoc;
-const getDoc = mockGetDoc;
-const getDocs = mockGetDocs;
-const updateDoc = mockUpdateDoc;
-const deleteDoc = mockDeleteDoc;
-const query = mockQuery;
-const where = mockWhere;
-const orderBy = mockOrderBy;
+// Dummy-Referenz: die echten Firestore-Objekte werden durch die Mocks ersetzt
+const db = {} as any;
 
 const mockAnalysis = {
   item_detected: true,
@@ -122,7 +104,8 @@ describe('Firestore Service', () => {
             step: 0,
             completed: false,
           }),
-        })
+        }),
+        { merge: true }
       );
     });
 
@@ -231,21 +214,15 @@ describe('Firestore Service', () => {
         analysis: mockAnalysis,
       };
 
-      const setDocMock = setDoc as any;
-      const getDocMock = getDoc as any;
-      setDocMock.mockResolvedValueOnce(undefined);
-      getDocMock.mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ id: 'new-history-id', ...mockItem }),
-      });
-
       const result = await addHistoryItem('user-123', mockItem);
 
-      expect(result).toBe('new-history-id');
-      expect(setDocMock).toHaveBeenCalledWith(
+      expect(result).toEqual(expect.any(String));
+      expect(result.length).toBeGreaterThan(0);
+      expect(setDoc).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
           ...mockItem,
+          id: result,
           createdAt: expect.any(String),
           lastModified: expect.any(String),
         })
@@ -276,7 +253,7 @@ describe('Firestore Service', () => {
       await deleteHistoryItem('user-123', 'item-123');
 
       expect(deleteDoc).toHaveBeenCalledWith(
-        doc(collection(db! as any, 'users'), 'user-123', 'history', 'item-123')
+        doc(db, 'users', 'user-123', 'history', 'item-123')
       );
     });
   });
@@ -300,7 +277,7 @@ describe('Firestore Service', () => {
       await saveListing(mockListing);
 
       expect(setDoc).toHaveBeenCalledWith(
-        doc(collection(db! as any, 'listings'), 'listing-123'),
+        doc(collection(db, 'listings'), 'listing-123'),
         expect.objectContaining({
           ...mockListing,
           createdAt: expect.any(String),
@@ -392,7 +369,7 @@ describe('Firestore Service', () => {
       await saveSaleTransaction(mockTransaction);
 
       expect(setDoc).toHaveBeenCalledWith(
-        doc(collection(db! as any, 'saleTransactions'), 'tx-123'),
+        doc(collection(db, 'saleTransactions'), 'tx-123'),
         expect.objectContaining({
           ...mockTransaction,
           createdAt: expect.any(String),
@@ -476,7 +453,7 @@ describe('Firestore Service', () => {
       await saveFeedback(mockFeedback);
 
       expect(setDoc).toHaveBeenCalledWith(
-        doc(collection(db! as any, 'feedback'), 'fb-123'),
+        doc(collection(db, 'feedback'), 'fb-123'),
         expect.objectContaining({
           ...mockFeedback,
           createdAt: expect.any(String),
@@ -520,7 +497,7 @@ describe('Firestore Service', () => {
       await updateBatchJob('batch-123', { status: 'completed', processedImages: 10 });
 
       expect(updateDoc).toHaveBeenCalledWith(
-        doc(collection(db! as any, 'batchJobs'), 'batch-123'),
+        doc(db, 'batchJobs', 'batch-123'),
         expect.objectContaining({
           status: 'completed',
           processedImages: 10,

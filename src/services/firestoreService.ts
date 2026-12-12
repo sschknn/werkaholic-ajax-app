@@ -1,5 +1,8 @@
 import { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, orderBy } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { db as firebaseDb } from '../firebase';
+
+// Firestore wird nur verwendet, wenn Firebase konfiguriert ist (siehe src/firebase.ts)
+const db = firebaseDb!;
 import { 
   AdAnalysis, 
   HistoryItem, 
@@ -117,6 +120,8 @@ export const getUserHistory = async (userId: string): Promise<HistoryItem[]> => 
       history.push(doc.data() as HistoryItem);
     });
 
+    // Clientseitig nach Datum absteigend sortieren
+    history.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     return history;
   } catch (error) {
     console.error('Failed to get user history:', error);
@@ -316,9 +321,11 @@ export const createBatchJob = async (userId: string, name: string, totalImages: 
 
 export const updateBatchJob = async (batchId: string, updates: Partial<BatchJob>): Promise<void> => {
   try {
+    const now = new Date().toISOString();
     await updateDoc(doc(db, 'batchJobs', batchId), {
       ...updates,
-      updatedAt: new Date().toISOString(),
+      updatedAt: now,
+      ...(updates.status === 'completed' ? { completedAt: now } : {}),
     });
   } catch (error) {
     console.error('Failed to update batch job:', error);

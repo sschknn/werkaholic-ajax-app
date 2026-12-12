@@ -47,6 +47,11 @@ export interface ListingStatus {
   error?: string;
 }
 
+// Liest Env-Werte zur Laufzeit: process.env (Tests/Node) vor import.meta.env (Browser)
+const envValue = (key: string): string | undefined =>
+  (typeof process !== 'undefined' ? process.env?.[key] : undefined) ??
+  (import.meta as any).env?.[key];
+
 // Service-Klasse für Plattform-Integrationen
 export class PlatformService {
   private configs: Map<PlatformType, PlatformConfig> = new Map();
@@ -75,31 +80,32 @@ export class PlatformService {
     this.configs.set(PLATFORMS.EBAY_KLEINANZEIGEN, {
       name: 'eBay Kleinanzeigen',
       baseUrl: 'https://www.ebay-kleinanzeigen.de',
-      clientId: (import.meta as any).env?.VITE_EBAY_KLEINANZEIGEN_CLIENT_ID,
-      clientSecret: (import.meta as any).env?.VITE_EBAY_KLEINANZEIGEN_CLIENT_SECRET,
-      redirectUri: (import.meta as any).env?.VITE_EBAY_KLEINANZEIGEN_REDIRECT_URI
+      clientId: envValue('VITE_EBAY_KLEINANZEIGEN_CLIENT_ID'),
+      clientSecret: envValue('VITE_EBAY_KLEINANZEIGEN_CLIENT_SECRET'),
+      redirectUri: envValue('VITE_EBAY_KLEINANZEIGEN_REDIRECT_URI')
     });
 
     // eBay (international)
     this.configs.set(PLATFORMS.EBAY, {
       name: 'eBay',
       baseUrl: 'https://api.ebay.com',
-      clientId: (import.meta as any).env?.VITE_EBAY_CLIENT_ID,
-      clientSecret: (import.meta as any).env?.VITE_EBAY_CLIENT_SECRET,
-      redirectUri: (import.meta as any).env?.VITE_EBAY_REDIRECT_URI
+      clientId: envValue('VITE_EBAY_CLIENT_ID'),
+      clientSecret: envValue('VITE_EBAY_CLIENT_SECRET'),
+      redirectUri: envValue('VITE_EBAY_REDIRECT_URI')
     });
 
     // Facebook Marketplace
     this.configs.set(PLATFORMS.FACEBOOK_MARKETPLACE, {
       name: 'Facebook Marketplace',
       baseUrl: 'https://graph.facebook.com',
-      appId: (import.meta as any).env?.VITE_FACEBOOK_APP_ID,
-      redirectUri: (import.meta as any).env?.VITE_FACEBOOK_REDIRECT_URI
+      appId: envValue('VITE_FACEBOOK_APP_ID'),
+      redirectUri: envValue('VITE_FACEBOOK_REDIRECT_URI')
     });
   }
 
   // Generiert OAuth-URL für Plattform
   generateAuthUrl(platform: PlatformType, scopes: string[] = []): string {
+    this.initializeConfigs();
     const config = this.configs.get(platform);
     if (!config) throw new Error(`Plattform ${platform} nicht konfiguriert`);
 
@@ -128,6 +134,7 @@ export class PlatformService {
 
   // Tauscht Authorization Code gegen Access Token
   async exchangeCodeForToken(platform: PlatformType, code: string): Promise<AuthTokens> {
+    this.initializeConfigs();
     const config = this.configs.get(platform);
     if (!config) throw new Error(`Plattform ${platform} nicht konfiguriert`);
 
@@ -193,6 +200,7 @@ export class PlatformService {
 
   // Refresh Token für eBay/Facebook
   async refreshToken(platform: PlatformType): Promise<AuthTokens> {
+    this.initializeConfigs();
     const config = this.configs.get(platform);
     const currentTokens = this.tokens.get(platform);
 
@@ -289,7 +297,9 @@ export class PlatformService {
       }
     };
 
-    return requirements[platform];
+    const result = requirements[platform];
+    if (!result) throw new Error(`Unbekannte Plattform: ${platform}`);
+    return result;
   }
 
   // Anzeige für Plattform optimieren
@@ -331,6 +341,7 @@ export class PlatformService {
 
   // Verfügbare Plattformen auflisten
   getAvailablePlatforms() {
+    this.initializeConfigs();
     return Array.from(this.configs.entries()).map(([id, config]) => ({
       id,
       name: config.name,
@@ -341,6 +352,7 @@ export class PlatformService {
 
   // Prüft ob Plattform konfiguriert ist
   private isPlatformConfigured(platform: PlatformType): boolean {
+    this.initializeConfigs();
     const config = this.configs.get(platform);
     if (!config) return false;
 
