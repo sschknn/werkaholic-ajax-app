@@ -1,19 +1,19 @@
 import { useCallback } from 'react';
 
-export const useModals = useCallback(() => {
-  const openAuthModal = () => {
+export const useModals = () => {
+  const openAuthModal = useCallback(() => {
     // TODO: Open auth modal
     console.log('Auth modal opened');
-  };
+  }, []);
 
-  const openShareModal = () => {
+  const openShareModal = useCallback(() => {
     // TODO: Open share modal
     console.log('Share modal opened');
-  };
+  }, []);
 
-  const closeAllModals = () => {
+  const closeAllModals = useCallback(() => {
     // TODO: Close all modals
-  };
+  }, []);
 
   return { openAuthModal, openShareModal, closeAllModals };
-}, []);
+};

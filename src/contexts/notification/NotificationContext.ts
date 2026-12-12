@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 interface NotificationContextType {
   notifications: any[];
@@ -20,5 +20,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [notifications, setNotifications] = useState<any[]>([]);
   const addNotification = (note: any) => setNotifications(n => n.concat(note));
   const removeNotification = (id: string) => setNotifications(n => n.filter(n => n.id !== id));
-  return children;
+  return React.createElement(
+    NotificationContext.Provider,
+    { value: { notifications, addNotification, removeNotification } },
+    children
+  );
 };

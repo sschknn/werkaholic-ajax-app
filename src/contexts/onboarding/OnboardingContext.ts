@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 interface OnboardingContextType {
   hasCompletedOnboarding: boolean;
@@ -17,5 +17,12 @@ export const useOnboarding = () => {
 
 export const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [hasCompleted, setHasCompleted] = useState(false);
-  return children;
+
+  const markCompleted = () => setHasCompleted(true);
+
+  return React.createElement(
+    OnboardingContext.Provider,
+    { value: { hasCompletedOnboarding: hasCompleted, markCompleted } },
+    children
+  );
 };
