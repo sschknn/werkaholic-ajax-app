@@ -14,7 +14,7 @@ import {
   BatchResult, 
   BatchQueueItem
 } from '../types/v1/types';
-import { ViewState, ViewType, PlatformType, SharePlatform } from '../../utils/constants';
+import { ViewState, ViewType, PlatformType, SharePlatform } from '../utils/constants';
 
 // ====================
 // Auth & User Management
@@ -44,6 +44,7 @@ export const createUserDocument = async (user: any): Promise<void> => {
       subscription: {
         plan: 'free',
         scansUsed: 0,
+        scansLimit: 10,
         resetDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         isActive: true,
         commissionRate: 0.02,
@@ -97,7 +98,7 @@ export const migrateLocalData = async (userId: string): Promise<void> => {
       for (const item of history) {
         await setDoc(doc(userHistoryRef, item.id), {
           ...item,
-          createdAt: item.createdAt || new Date().toISOString(),
+          createdAt: item.date || new Date().toISOString(),
           lastModified: new Date().toISOString(),
         });
       }
@@ -136,7 +137,7 @@ export const addHistoryItem = async (userId: string, item: HistoryItem): Promise
     await setDoc(newDoc, {
       ...item,
       id: newDoc.id,
-      createdAt: item.createdAt || new Date().toISOString(),
+      createdAt: item.date || new Date().toISOString(),
       lastModified: new Date().toISOString(),
     });
     return newDoc.id;
@@ -228,7 +229,7 @@ export const saveSaleTransaction = async (transaction: SaleTransaction): Promise
     const transactionRef = doc(collection(db, 'saleTransactions'), transaction.id);
     await setDoc(transactionRef, {
       ...transaction,
-      createdAt: transaction.createdAt || new Date().toISOString(),
+      createdAt: transaction.soldAt || new Date().toISOString(),
     }, { merge: true });
   } catch (error) {
     console.error('Failed to save sale transaction:', error);
@@ -285,7 +286,7 @@ export const saveFeedback = async (feedback: Feedback): Promise<void> => {
     const feedbackRef = doc(collection(db, 'feedback'), feedback.id);
     await setDoc(feedbackRef, {
       ...feedback,
-      createdAt: feedback.createdAt || new Date().toISOString(),
+      createdAt: feedback.timestamp || new Date().toISOString(),
     }, { merge: true });
   } catch (error) {
     console.error('Failed to save feedback:', error);

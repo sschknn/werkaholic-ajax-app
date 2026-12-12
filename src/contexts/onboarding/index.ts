@@ -1,1 +1,1 @@
-export { useOnboarding } from "./onboarding";
+export { OnboardingProvider, useOnboarding } from "./OnboardingContext";

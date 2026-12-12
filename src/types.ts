@@ -1,22 +1,6 @@
 export * from './types/v1/types';
-export type { 
-  AdAnalysis, 
-  ViewState, 
-  ViewType, 
-  HistoryItem, 
-  SubscriptionInfo, 
-  Feedback, 
-  BatchJob, 
-  BatchResult, 
-  BatchQueueItem, 
-  PlatformListing, 
-  SaleTransaction, 
-  PriceOptimization, 
-  SalesMetrics 
-};
-export type { 
-  ViewState, 
-  ViewType, 
-  PlatformType, 
-  SharePlatform 
-} from './utils/constants';
+
+// ViewState/ViewType leben in den UI-Konstanten; sie überschreiben bewusst
+// die gleichnamigen (identischen) Definitionen aus types/v1/types.
+export { ViewState } from './utils/constants';
+export type { ViewType, PlatformType, SharePlatform } from './utils/constants';

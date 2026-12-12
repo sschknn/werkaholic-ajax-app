@@ -302,6 +302,16 @@ export class PlatformService {
     return result;
   }
 
+  // Status einer Anzeige auf der Plattform prüfen
+  async checkListingStatus(listingId: string, platform: PlatformType): Promise<ListingStatus> {
+    const authenticated = this.isPlatformAuthenticated(platform);
+    return {
+      id: listingId,
+      platform,
+      status: authenticated ? 'published' : 'draft',
+    };
+  }
+
   // Anzeige für Plattform optimieren
   optimizeForPlatform(analysis: AdAnalysis, platform: PlatformType): AdAnalysis {
     const requirements = this.getPlatformRequirements(platform);

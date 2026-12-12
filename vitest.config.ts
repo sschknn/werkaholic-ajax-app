@@ -14,7 +14,7 @@ export default defineConfig({
       '@/contexts': path.resolve(__dirname, 'src/contexts'),
       '@/utils': path.resolve(__dirname, 'src/utils'),
     },
-    conditions: ['browser', 'module', 'default'],
+    conditions: ['browser', 'module', 'default'] as any,
   },
   test: {
     globals: true,

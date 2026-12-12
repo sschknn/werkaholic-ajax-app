@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Button } from './Button';
-import { cn } from '../utils/cn';
 import { loadStripe } from '@stripe/stripe-js';
 import { CardElement } from '@stripe/react-stripe-js';
 
@@ -8,7 +6,7 @@ export interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  analysis: any;
+  analysis?: any;
 }
 
 export const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -20,7 +18,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
-  const cardElementRef = useRef<CardElement | null>(null);
+  const cardElementRef = useRef<any>(null);
 
   useEffect(() => {
     // Stripe.js is loaded on demand via loadStripe hook
@@ -44,7 +42,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     try {
       // Create a PaymentIntent on the backend
       const amountValue =
-        analysis.price_estimate?.replace('€', '').replace(',', '.') || '0';
+        (analysis?.price_estimate || '').replace('€', '').replace(',', '.') || '0';
       const response = await fetch('/api/create-payment-intent', {
         method: 'POST',
         headers: {
@@ -77,7 +75,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       if (result.error) {
         setError(result.error.message || 'Payment failed');
         setLoading(false);
-      } else if (result.paymentStatus === 'succeeded') {
+      } else if (result.paymentIntent?.status === 'succeeded') {
         setLoading(false);
         onSuccess();
         onClose();
@@ -100,15 +98,15 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         )}
 
         <p className="text-slate-400 mb-6">
-          Inserat: {analysis.title}
+          Inserat: {analysis?.title ?? '-'}
         </p>
 
         <p className="text-slate-400 mb-6">
-          Geschätzter Wert: {analysis.price_estimate}
+          Geschätzter Wert: {analysis?.price_estimate ?? '-'}
         </p>
 
         <CardElement
-          ref={cardElementRef}
+          {...({ ref: cardElementRef } as any)}
           options={{
             style: {
               base: {

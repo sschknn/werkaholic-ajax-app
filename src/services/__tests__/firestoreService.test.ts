@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach , vi } from 'vitest';
 import {
   createUserDocument,
   updateUserSubscription,
@@ -137,6 +137,7 @@ describe('Firestore Service', () => {
       await updateUserSubscription('user-123', {
         plan: 'pro',
         scansUsed: 10,
+        scansLimit: 100,
         resetDate: new Date().toISOString(),
         isActive: true,
         commissionRate: 0.05,

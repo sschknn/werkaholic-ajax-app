@@ -15,11 +15,16 @@ import { useDownloads } from './hooks/useDownloads';
 import { useModals } from './hooks/useModals';
 
 // Lazy loading der View-Komponenten für bessere Performance
-const DashboardView = React.lazy(() => import('./components/DashboardView'));
-const ScannerView = React.lazy(() => import('./components/ScannerView'));
-const HistoryView = React.lazy(() => import('./components/HistoryView'));
-const SettingsView = React.lazy(() => import('./components/SettingsView'));
-const AdView = React.lazy(() => import('./components/AdView'));
+const DashboardView = React.lazy(() =>
+  import('./components/DashboardView').then(m => ({ default: m.DashboardView })));
+const ScannerView = React.lazy(() =>
+  import('./components/ScannerView').then(m => ({ default: m.ScannerView })));
+const HistoryView = React.lazy(() =>
+  import('./components/HistoryView').then(m => ({ default: m.HistoryView })));
+const SettingsView = React.lazy(() =>
+  import('./components/SettingsView').then(m => ({ default: m.SettingsView })));
+const AdView = React.lazy(() =>
+  import('./components/AdView').then(m => ({ default: m.AdView })));
 
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();

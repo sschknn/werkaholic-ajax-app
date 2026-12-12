@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 
-export const FeedbackModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const FeedbackModal: React.FC<{ isOpen?: boolean; onClose: () => void }> = ({ isOpen = true, onClose }) => {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
+
+  if (!isOpen) return null;
 
   const handleSubmit = () => {
     // TODO: Send feedback to backend

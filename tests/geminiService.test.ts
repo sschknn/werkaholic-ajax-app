@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { analyzeImage, setMockAnalyzer, getPriceSuggestions } from '@/services/geminiService';
+import { analyzeImage, setMockAnalyzer, getPriceSuggestions } from '../src/services/geminiService';
 
 const mockBase64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD';
 

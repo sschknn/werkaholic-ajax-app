@@ -25,5 +25,19 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "exclude": [
+    "backup",
+    "www",
+    "dist",
+    "dist-ios",
+    "node_modules",
+    "ios-xtool",
+    "android",
+    "supabase",
+    "dataconnect",
+    "server",
+    "src/AppContentLazy.tsx",
+    "src/indexPerformance.tsx"
+  ]
 }

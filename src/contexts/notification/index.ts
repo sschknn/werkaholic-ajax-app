@@ -1,1 +1,1 @@
-export { useNotification } from "./notification";
+export { NotificationProvider, useNotifications } from "./NotificationContext";

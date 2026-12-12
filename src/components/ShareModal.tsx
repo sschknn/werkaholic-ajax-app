@@ -1,11 +1,27 @@
 import React, { useState } from 'react';
 
-export const ShareModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+interface ShareModalProps {
+  isOpen?: boolean;
+  onClose: () => void;
+  result?: { title?: string; price_estimate?: string } | null;
+  onShare?: (result: any) => void;
+}
+
+export const ShareModal: React.FC<ShareModalProps> = ({ isOpen = true, onClose, result, onShare }) => {
   const [text, setText] = useState('');
+  const shareText = text || [result?.title, result?.price_estimate].filter(Boolean).join(' - ');
+
+  if (!isOpen) return null;
 
   const handleShare = () => {
-    if (!text) return;
-    navigator.share ? navigator.share({ text }) : alert('Text to share: ' + text);
+    if (!shareText) return;
+    if (onShare) {
+      onShare(result);
+    } else if (navigator.share) {
+      navigator.share({ text: shareText });
+    } else {
+      alert('Text to share: ' + shareText);
+    }
     setText('');
     onClose();
   };
@@ -17,7 +33,7 @@ export const ShareModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <textarea
           value={text}
           onChange={e => setText(e.target.value)}
-          placeholderLink="Link zum Produkt teilen"
+          placeholder="Link zum Produkt teilen"
           className="w-full p-3 border rounded mb-4 h-24 resize-none focus:outline-none focus:border-blue-500"
         />
         <div className="flex gap-3">

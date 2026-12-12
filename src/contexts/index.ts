@@ -1,4 +1,4 @@
-export { AuthProvider, useAuth } from './auth/AuthContext';
+export { AuthProvider, useAuth } from './AuthContext';
 export { ThemeProvider, useTheme } from './theme/ThemeContext';
 export { NotificationProvider, useNotifications } from './notification/NotificationContext';
 export { SubscriptionProvider, useSubscription } from './subscription/SubscriptionContext';

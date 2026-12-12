@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
-export const AuthModal: React.FC = () => {
+interface AuthModalProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const AuthModal: React.FC<AuthModalProps> = ({ isOpen = true, onClose }) => {
   const { login, register, loginWithGoogle, logout } = useAuth();
   const [showRegister, setShowRegister] = useState(false);
+
+  if (!isOpen) return null;
 
   const handleLogin = async (email: string, password: string) => {
     await login(email, password);
@@ -16,7 +23,12 @@ export const AuthModal: React.FC = () => {
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-slate-900 rounded-2xl p-8 w-full max-w-md mx-4">
-        <h2 className="text-2xl font-bold text-white mb-6">Anmeldung</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-white">Anmeldung</h2>
+          {onClose && (
+            <button onClick={onClose} className="text-slate-400 hover:text-white text-2xl" aria-label="Schließen">×</button>
+          )}
+        </div>
         
         {showRegister ? (
           <div>

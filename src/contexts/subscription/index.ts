@@ -1,1 +1,1 @@
-export { useSubscription } from "./subscription";
+export { SubscriptionProvider, useSubscription } from "./SubscriptionContext";

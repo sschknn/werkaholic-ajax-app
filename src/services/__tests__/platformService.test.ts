@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach , vi } from 'vitest';
 import {
+  PlatformService,
   platformService,
   PLATFORMS,
   PlatformType,
@@ -55,10 +56,10 @@ describe('Platform Service', () => {
   });
 
   describe('PlatformService class', () => {
-    let service: ReturnType<typeof platformService>;
+    let service: PlatformService;
 
     beforeEach(() => {
-      service = new (platformService.constructor as any)();
+      service = new PlatformService();
     });
 
     describe('initializeConfigs', () => {
