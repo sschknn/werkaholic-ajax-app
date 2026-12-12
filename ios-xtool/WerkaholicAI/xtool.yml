@@ -1,0 +1,5 @@
+version: 1
+bundleID: com.werkaholic.ai
+product: WerkaholicAI
+infoPath: Info.plist
+iconPath: Resources/icon-1024.png
